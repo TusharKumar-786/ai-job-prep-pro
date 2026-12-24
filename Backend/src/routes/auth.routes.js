@@ -28,4 +28,16 @@ authRouter.post("/login",authController.loginUserController)
  */
 authRouter.get("/logout",authController.logoutUserController)
 
+
+/**
+ * @route GET  api/auth/getData
+ * @description Get the current logged in user Details
+ * @access Private
+ */
+
+authRouter.get("/getData", authMiddleware.authUser, authController.getDataController)
+
+
+
+
 module.exports = authRouter
