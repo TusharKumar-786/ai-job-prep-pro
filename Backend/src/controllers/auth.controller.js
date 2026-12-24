@@ -50,7 +50,46 @@ async function registerUserController(req,res) {
     })
 }
 
+/**
+ * @name LoginUserController
+ * @description Login a  User, expects email and Password into the request body
+ * @access Public
+ */
+async function loginUserController(req,res) {
+    const {email, password} = req.body
+    const user = await userModel.findOne({email})
+    if(!user){
+        return res.status(400).json({
+            message: "Invalid Email or Password"
+        })
+    }
+    const isPasswordValid = bcrypt.compare(password, user.password)
+    if(!isPasswordValid){
+        return res.status(400).json({
+            message: "Invalid Email or Password"
+        })
+    }
+
+    const token = jwt.sign({
+        id: user._id, username: user.username},
+        process.env.JWT_SECRET,
+        {expiresIn: "7d"}  
+    )
+
+    res.cookie("token", token)
+    res.status(200).json({
+        message: "User Logged In Successfully",
+        user:{
+            id: user._id,
+            username: user.username,
+            email: user.email
+        }
+    })
+
+}
+
+
 module.exports = {
     registerUserController,
- 
+    loginUserController,
 }
