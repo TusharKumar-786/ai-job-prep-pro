@@ -1,66 +1,24 @@
-import {useContext, useEffect} from "react"
+import { useContext } from "react"
 import { AuthContext } from "../auth.context"
-import { login,register,logout,getMe } from "../services/auth.api"
+import { login, register, logout } from "../services/auth.api"
 
-export const useAuth =() =>{
-    const context = useContext(AuthContext)
-    const {user, setUser, loading, setLoading} = context
+export const useAuth = () => {
+    const { user, setUser, loading } = useContext(AuthContext)
 
-    const handleLogin = async ({ email, password}) =>{
-        setLoading(true)
-        try{
-            const data = await login({email, password})
-            setUser(data.user)
-        }catch(err){
-
-        }
-        finally{
-            setLoading(false)
-        }  
-    }
-
-    const handleRegister = async ({ username, email, password}) =>{
-        setLoading(true)
-        try{
-            const data = await register({username, email, password})
-            setUser(data.user)
-        }
-        catch(err){
-
-        }finally{
-            setLoading(false)
-        } 
-    }
-
-    const handleLogout = async () =>{
-        setLoading(true)
-        try{
-            const data = await logout()
-            setUser(null)
-        }
-        catch(err){
-
-        }
-        finally{
-            setLoading(false)
-        }
-    }
-
-    useEffect(() => {
-    const getAndSetUser = async () => {
+    // returns "" on success, otherwise the error message
+    const run = async (request) => {
         try {
-            const data = await getMe();
-            setUser(data.user);
+            const data = await request()
+            setUser(data.user ?? null)
+            return ""
         } catch (err) {
-            console.log("User authentication failed:", err);
-            setUser(null);
-        } finally {
-            setLoading(false);
+            return err.response?.data?.message || "Something went wrong"
         }
-    };
+    }
 
-    getAndSetUser();
-}, []);
+    const handleLogin = (values) => run(() => login(values))
+    const handleRegister = (values) => run(() => register(values))
+    const handleLogout = () => run(logout)
 
-    return {user, loading, handleLogin, handleRegister, handleLogout }
+    return { user, loading, handleLogin, handleRegister, handleLogout }
 }

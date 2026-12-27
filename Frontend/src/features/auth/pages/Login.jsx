@@ -10,11 +10,13 @@ const Login = () => {
 
     const [email, setEmail] = useState("")
     const [password, setPassword] = useState("")
+    const [error, setError] = useState("")
 
     const handleSubmit = async (e) => {
         e.preventDefault()
-        await handleLogin(email, password)
-        navigate('/')
+        const message = await handleLogin({ email, password })
+        if (message) return setError(message)
+        navigate("/")
     }
 
     if (loading) {
@@ -54,6 +56,8 @@ const Login = () => {
                             required
                         />
                     </div>
+
+                    {error && <p role="alert">{error}</p>}
 
                     <button className="button primary-button">
                         Login
