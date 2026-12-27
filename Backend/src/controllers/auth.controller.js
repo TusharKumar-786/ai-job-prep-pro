@@ -64,7 +64,7 @@ async function loginUserController(req,res) {
             message: "Invalid Email or Password"
         })
     }
-    const isPasswordValid = bcrypt.compare(password, user.password)
+    const isPasswordValid = await bcrypt.compare(password, user.password)
     if(!isPasswordValid){
         return res.status(400).json({
             message: "Invalid Email or Password"
