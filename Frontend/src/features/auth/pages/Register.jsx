@@ -1,4 +1,4 @@
-import React,{useState} from 'react'
+import {useState} from 'react'
 import "../auth.form.scss"
 import { useNavigate, Link } from "react-router"
 import  {useAuth} from "../hooks/useAuth"
@@ -9,12 +9,14 @@ const Register = () => {
     const [username, setUsername] = useState("")
     const [email, setEmail] = useState("")
     const [password, setPassword] = useState("")
+    const [error, setError] = useState("")
 
     const {loading,handleRegister} = useAuth()
 
     const handleSubmit = async (e) =>{
         e.preventDefault()
-        await handleRegister({username,email,password})
+        const message = await handleRegister({ username, email, password })
+        if (message) return setError(message)
         navigate("/")
     }
 
@@ -49,6 +51,8 @@ const Register = () => {
                     onChange={(e)=>{ setPassword(e.target.value)}}
                     type="password" id="password" name="password" placeholder="Enter Password"  required/>
                 </div>
+
+                {error && <p role="alert">{error}</p>}
 
                 <button className="button primary-button">Register</button>
 
