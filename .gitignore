@@ -23,6 +23,7 @@ uploads/
 # Test coverage
 coverage/
 requirement.txt
+temp.js
 
 # Editor and OS files
 .vscode/
