@@ -1,0 +1,196 @@
+
+const { GoogleGenAI } = require('@google/genai');
+const { z } = require('zod');
+
+const ai = new GoogleGenAI({
+    apiKey: process.env.GOOGLE_GENAI_API_KEY
+});
+
+// Zod Schema for Validation
+const interviewReportSchema = z.object({
+
+    matchScore: z.number().min(0).max(100),
+
+    technicalQuestions: z.array(
+        z.object({
+            question: z.string(),
+            intention: z.string(),
+            answer: z.string()
+        })
+    ),
+
+    behavioralQuestions: z.array(
+        z.object({
+            question: z.string(),
+            intention: z.string(),
+            answer: z.string()
+        })
+    ),
+
+    skillGaps: z.array(
+        z.object({
+            skill: z.string(),
+            severity: z.enum(['low', 'medium', 'high'])
+        })
+    ),
+
+    preparationPlan: z.array(
+        z.object({
+            day: z.number(),
+            focus: z.string(),
+            tasks: z.array(z.string())
+        })
+    )
+
+});
+
+
+// Explicit JSON Schema for Gemini
+const responseSchema = {
+    type: "object",
+    properties: {
+        matchScore: {
+            type: "number"
+        },
+
+        technicalQuestions: {
+            type: "array",
+            items: {
+                type: "object",
+                properties: {
+                    question: { type: "string" },
+                    intention: { type: "string" },
+                    answer: { type: "string" }
+                },
+                required: ["question", "intention", "answer"]
+            }
+        },
+
+        behavioralQuestions: {
+            type: "array",
+            items: {
+                type: "object",
+                properties: {
+                    question: { type: "string" },
+                    intention: { type: "string" },
+                    answer: { type: "string" }
+                },
+                required: ["question", "intention", "answer"]
+            }
+        },
+
+        skillGaps: {
+            type: "array",
+            items: {
+                type: "object",
+                properties: {
+                    skill: { type: "string" },
+                    severity: {
+                        type: "string",
+                        enum: ["low", "medium", "high"]
+                    }
+                },
+                required: ["skill", "severity"]
+            }
+        },
+
+        preparationPlan: {
+            type: "array",
+            items: {
+                type: "object",
+                properties: {
+                    day: { type: "number" },
+                    focus: { type: "string" },
+                    tasks: {
+                        type: "array",
+                        items: { type: "string" }
+                    }
+                },
+                required: ["day", "focus", "tasks"]
+            }
+        }
+    },
+
+    required: [
+        "matchScore",
+        "technicalQuestions",
+        "behavioralQuestions",
+        "skillGaps",
+        "preparationPlan"
+    ]
+};
+
+
+// Generate Interview Report
+async function generateInterviewReport({
+    resume,
+    selfDescription,
+    jobDescription
+}) {
+
+    const prompt = `
+        You are an expert technical interviewer.
+
+        Analyze the following candidate profile:
+
+        Resume:
+        ${resume}
+
+        Self Description:
+        ${selfDescription}
+
+        Job Description:
+        ${jobDescription}
+
+        Generate a detailed interview preparation report.
+
+        IMPORTANT:
+        - Generate technical questions as objects.
+        - Generate behavioral questions as objects.
+        - Generate skill gaps as objects.
+        - Generate preparation plan as objects.
+        - Every question object must have question, intention and answer.
+        - Every skill gap must have skill and severity.
+        - Every preparation plan object must have numeric day,
+          focus and tasks as an array of strings.
+        - Do not use flat arrays of strings.
+        - Do not omit any required field.
+    `;
+
+    try {
+
+        const response = await ai.models.generateContent({
+
+            model: "gemini-3.5-flash-lite",
+
+            contents: prompt,
+
+            config: {
+                responseMimeType: "application/json",
+                responseJsonSchema: responseSchema
+            }
+
+        });
+
+        console.log("RAW GEMINI RESPONSE:", response.text);
+
+        const report = JSON.parse(response.text);
+
+        // Validate response
+        const validatedReport = interviewReportSchema.parse(report);
+
+        console.log("Interview Report Generated Successfully");
+
+        return validatedReport;
+
+    } catch (error) {
+
+        console.error("Gemini API Error:", error);
+
+        throw error;
+
+    }
+
+}
+
+module.exports = generateInterviewReport;
