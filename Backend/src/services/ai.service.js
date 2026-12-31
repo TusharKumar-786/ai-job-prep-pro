@@ -40,6 +40,11 @@ const interviewReportSchema = z.object({
             focus: z.string(),
             tasks: z.array(z.string())
         })
+    ),
+
+    // Added title
+    title: z.string().describe(
+        "The title of the job for which the interview report is generated"
     )
 
 });
@@ -108,6 +113,11 @@ const responseSchema = {
                 },
                 required: ["day", "focus", "tasks"]
             }
+        },
+
+        // Added title
+        title: {
+            type: "string"
         }
     },
 
@@ -116,7 +126,8 @@ const responseSchema = {
         "technicalQuestions",
         "behavioralQuestions",
         "skillGaps",
-        "preparationPlan"
+        "preparationPlan",
+        "title"
     ]
 };
 
@@ -153,6 +164,7 @@ async function generateInterviewReport({
         - Every skill gap must have skill and severity.
         - Every preparation plan object must have numeric day,
           focus and tasks as an array of strings.
+        - Include the title of the job for which the interview report is generated.
         - Do not use flat arrays of strings.
         - Do not omit any required field.
     `;
