@@ -1,10 +1,9 @@
 import "../auth.form.scss"
-import { Link } from "react-router"
-import { useAuth } from "../hooks/useAuth"
+import { Link, useNavigate } from "react-router"
 import { useState } from "react"
-import { useNavigate } from "react-router"
-const Login = () => {
+import { useAuth } from "../hooks/useAuth"
 
+const Login = () => {
     const { loading, handleLogin } = useAuth()
     const navigate = useNavigate()
 
@@ -20,27 +19,24 @@ const Login = () => {
     }
 
     if (loading) {
-        return (
-            <main>
-                <h1>Loading.....</h1>
-            </main>
-        )
+        return <main className="auth"><p>Loading...</p></main>
     }
 
     return (
-        <main>
+        <main className="auth">
             <div className="form-container">
-                <h1>Login</h1>
+                <h1>Log in</h1>
 
                 <form onSubmit={handleSubmit}>
                     <div className="input-group">
                         <label htmlFor="email">Email</label>
                         <input
-                            onChange={(e) => setEmail(e.target.value)}
                             type="email"
                             id="email"
                             name="email"
-                            placeholder="Enter Email Address"
+                            autoComplete="email"
+                            value={email}
+                            onChange={(e) => setEmail(e.target.value)}
                             required
                         />
                     </div>
@@ -48,24 +44,23 @@ const Login = () => {
                     <div className="input-group">
                         <label htmlFor="password">Password</label>
                         <input
-                            onChange={(e) => setPassword(e.target.value)}
                             type="password"
                             id="password"
                             name="password"
-                            placeholder="Enter Password"
+                            autoComplete="current-password"
+                            value={password}
+                            onChange={(e) => setPassword(e.target.value)}
                             required
                         />
                     </div>
 
                     {error && <p role="alert">{error}</p>}
 
-                    <button className="button primary-button">
-                        Login
-                    </button>
+                    <button className="button primary-button">Log in</button>
                 </form>
 
                 <p className="auth-footer">
-                    Don't have an account? <Link to="/register">Register</Link>
+                    New here? <Link to="/register">Create an account</Link>
                 </p>
             </div>
         </main>
