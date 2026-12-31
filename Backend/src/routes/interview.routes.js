@@ -25,5 +25,5 @@ interviewRouter.post("/report/:interviewId", authMiddleware.authUser, interviewC
  * @access private
  */
 
-interviewRouter.get("/", uthMiddleware.authUser, interviewController.getAllInterviewReportsController)
+interviewRouter.get("/", authMiddleware.authUser, interviewController.getAllInterviewReportsController)
 module.exports = interviewRouter
