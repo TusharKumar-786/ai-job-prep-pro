@@ -1,7 +1,29 @@
+import { useState, useRef } from "react"
 import "../style/home.scss"
-
-
+import { useInterview } from "../hooks/userInterview"
+import { useNavigate } from "react-router"
 const Home = () => {
+    const { loading, generateReport} = useInterview()
+    const [jobDescription,setJobDescription] = useState("")
+    const [selfDescription, setSelfDescription] = useState("")
+    const resumeInputRef = useRef()
+
+    const navigate = useNavigate()
+    const handleGenerateReport = async()=>{
+        const resumeFile = resumeInputRef.current.files[0]
+        const data = await generateReport({ jobDescription, selfDescription, resumeFile})
+        navigate(`/interview/${data._id}`)
+
+    }
+    if(loading){
+        return(
+            <main className="loading-screen">
+                <h1>Loading your Interview Plan..</h1>
+            </main>
+        
+        )
+    }
+
   return (
     <>
     <main className="home">
@@ -9,19 +31,19 @@ const Home = () => {
 
         <div className="left">
             <label htmlFor="jobDescription">Job Description</label>
-            <textarea name="jobDescription" id="jobDescription" placeholder="'Enter Job Description Here.."></textarea>
+            <textarea  onChange={(e) =>{setJobDescription(e.target.value)}}  name="jobDescription" id="jobDescription" placeholder="'Enter Job Description Here.."></textarea>
         </div>
         <div className="right">
             <div className="input-group">
                 <p>Resume <small className="highlight">(Use Resume and Self Description Together for best results)</small></p>
                 <label className="file-label" htmlFor="resume"> Upload Resume</label>
-                <input hidden type="file" name="resume" id="resume" accept=".pdf" />
+                <input ref={resumeInputRef} hidden type="file" name="resume" id="resume" accept=".pdf" />
             </div>
             <div className="input-group">
                 <label  htmlFor="selfDescription">Self Description</label>
-                <textarea name="selfDescription" id="selfDescription" placeholder="Describe YourSelf in a few Sentences.."></textarea>
+                <textarea onChange={(e) =>{setSelfDescription(e.target.value)}} name="selfDescription" id="selfDescription" placeholder="Describe YourSelf in a few Sentences.."></textarea>
             </div>
-            <button className="button primary-button">Generate Interview Report</button>
+            <button onClick={handleGenerateReport} className="button primary-button">Generate Interview Report</button>
         </div>
         </div>
     </main>
