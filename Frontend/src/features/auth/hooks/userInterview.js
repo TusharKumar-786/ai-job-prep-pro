@@ -5,11 +5,13 @@ import {
     getInterviewReportById
 } from "../services/interview.api"
 
-import { useContext } from "react"
+import { useContext, useEffect } from "react"
 import { InterviewContext } from "../interview.context"
+import { useParams } from "react-router"
 
 export const useInterview = () => {
     const context = useContext(InterviewContext)
+    const { interviewId } = useParams()
 
     if (!context) {
         throw new Error("useInterview must be used within an Interview Provider")
@@ -55,7 +57,10 @@ export const useInterview = () => {
 
         try {
             const response = await getInterviewReportById(interviewId)
+
             setReport(response.interviewReport)
+
+            return response.interviewReport
 
         } catch (err) {
             console.error(err.response?.data || err.message)
@@ -69,7 +74,10 @@ export const useInterview = () => {
 
         try {
             const response = await getAllInterviewReports()
+
             setReports(response.interviewReports)
+
+            return response.interviewReports
 
         } catch (err) {
             console.error(err.response?.data || err.message)
@@ -77,6 +85,14 @@ export const useInterview = () => {
             setLoading(false)
         }
     }
+
+    useEffect(() => {
+        if (interviewId) {
+            getReportById(interviewId)
+        } else {
+            getReports()
+        }
+    }, [interviewId])
 
     return {
         loading,
