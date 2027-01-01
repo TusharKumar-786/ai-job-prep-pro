@@ -1,29 +1,27 @@
-const express = require('express')
-const authMiddleware = require("../middlewares/auth.middleware")
-const interviewController = require("../controllers/interview.controller")
-const upload = require('../middlewares/file.middleware')
-const interviewRouter = express.Router()
+const express = require("express");
+const authMiddleware = require("../middlewares/auth.middleware");
+const interviewController = require("../controllers/interview.controller");
+const upload = require("../middlewares/file.middleware");
 
-/**
- * @route POST /api/interview
- * @description Generate new interview report on the basis of user self description, resume pdf and Job description
- * @access private
- */
-interviewRouter.post("/",authMiddleware.authUser, upload.single("resume"), interviewController.generateInterviewReportController)
+const interviewRouter = express.Router();
 
-/**
- * @route POST /api/interview/report/: interviewId
- * @description Get interview report by interviewId
- * @access private
- */
-interviewRouter.post("/report/:interviewId", authMiddleware.authUser, interviewController.getInterviewReportByIdController)
+interviewRouter.post(
+    "/",
+    authMiddleware.authUser,
+    upload.single("resume"),
+    interviewController.generateInterviewReportController
+);
 
+interviewRouter.get(
+    "/",
+    authMiddleware.authUser,
+    interviewController.getAllInterviewReportsController
+);
 
-/**
- * @route GET /api/interview
- * @description get all interview reports of logged in user.
- * @access private
- */
+interviewRouter.get(
+    "/report/:interviewId",
+    authMiddleware.authUser,
+    interviewController.getInterviewReportByIdController
+);
 
-interviewRouter.get("/", authMiddleware.authUser, interviewController.getAllInterviewReportsController)
-module.exports = interviewRouter
+module.exports = interviewRouter;
