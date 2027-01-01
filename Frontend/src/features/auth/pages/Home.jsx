@@ -9,20 +9,29 @@ const Home = () => {
     const resumeInputRef = useRef()
 
     const navigate = useNavigate()
-    const handleGenerateReport = async()=>{
+    
+const handleGenerateReport = async () => {
+    try {
         const resumeFile = resumeInputRef.current.files[0]
-        const data = await generateReport({ jobDescription, selfDescription, resumeFile})
+
+        if (!resumeFile) {
+            alert("Please upload your resume.")
+            return
+        }
+
+        const data = await generateReport({
+            jobDescription,
+            selfDescription,
+            resumeFile
+        })
+
         navigate(`/interview/${data._id}`)
 
+    } catch (err) {
+        console.error("Report generation failed:", err)
     }
-    if(loading){
-        return(
-            <main className="loading-screen">
-                <h1>Loading your Interview Plan..</h1>
-            </main>
-        
-        )
-    }
+}
+
 
   return (
     <>
