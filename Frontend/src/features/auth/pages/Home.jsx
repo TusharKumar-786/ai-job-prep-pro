@@ -9,6 +9,8 @@ const Home = () => {
 
     const [jobDescription, setJobDescription] = useState("")
     const [selfDescription, setSelfDescription] = useState("")
+    const [resumeName, setResumeName] = useState("")
+    const [error, setError] = useState("")
     const resumeInputRef = useRef(null)
 
     const navigate = useNavigate()
@@ -18,9 +20,10 @@ const Home = () => {
             const resumeFile = resumeInputRef.current.files[0]
 
             if (!resumeFile) {
-                alert("Please upload your resume.")
+                setError("Please upload your resume (PDF).")
                 return
             }
+            setError("")
 
             const data = await generateReport({
                 jobDescription,
@@ -32,6 +35,7 @@ const Home = () => {
 
         } catch (err) {
             console.error("Report generation failed:", err)
+            setError(err.response?.data?.message || "Could not generate the report. Please try again.")
         }
     }
 
@@ -64,8 +68,9 @@ const Home = () => {
                         </p>
 
                         <label className="file-label" htmlFor="resume">
-                            Upload Resume
+                            {resumeName ? "Change Resume" : "Upload Resume"}
                         </label>
+                        {resumeName && <span className="file-name">{resumeName}</span>}
 
                         <input
                             ref={resumeInputRef}
@@ -74,6 +79,7 @@ const Home = () => {
                             name="resume"
                             id="resume"
                             accept=".pdf"
+                            onChange={(e) => setResumeName(e.target.files[0]?.name || "")}
                         />
                     </div>
 
@@ -90,6 +96,8 @@ const Home = () => {
                             placeholder="Describe Yourself in a few Sentences..."
                         />
                     </div>
+
+                    {error && <p className="form-error" role="alert">{error}</p>}
 
                     <button
                         onClick={handleGenerateReport}
@@ -120,7 +128,7 @@ const Home = () => {
                                         Generated on{" "}
                                         {new Date(report.createdAt).toLocaleDateString()}
                                     </p>
-                                    <p className={`match-score ${report.matchScore >= 80 ? 'score--high': report.matchScore >= 60 ? 'score--mid': 'score-low' }`}>Match Score</p>
+                                    <p className={`match-score ${report.matchScore >= 80 ? 'score--high': report.matchScore >= 60 ? 'score--mid': 'score-low' }`}>Match Score{typeof report.matchScore === "number" ? `: ${report.matchScore}%` : ""}</p>
                                 </li>
                             ))}
                         </ul>

@@ -16,7 +16,7 @@ const Register = () => {
         e.preventDefault()
         const message = await handleRegister({ username, email, password })
         if (message) return setError(message)
-        navigate("/")
+        navigate("/dashboard")
     }
 
     if (loading) {

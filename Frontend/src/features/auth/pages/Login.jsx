@@ -15,7 +15,7 @@ const Login = () => {
         e.preventDefault()
         const message = await handleLogin({ email, password })
         if (message) return setError(message)
-        navigate("/")
+        navigate("/dashboard")
     }
 
     if (loading) {

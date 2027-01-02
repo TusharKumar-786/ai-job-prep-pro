@@ -94,9 +94,9 @@ const Interview = () => {
 
                     <button
                         className="button primary-button"
-                        onClick={() => navigate("/")}
+                        onClick={() => navigate("/dashboard")}
                     >
-                        Go Home
+                        Go to Dashboard
                     </button>
                 </div>
             </main>
