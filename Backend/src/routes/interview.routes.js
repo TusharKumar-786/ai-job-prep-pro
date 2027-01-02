@@ -1,3 +1,4 @@
+
 const express = require("express");
 const authMiddleware = require("../middlewares/auth.middleware");
 const interviewController = require("../controllers/interview.controller");
@@ -22,6 +23,12 @@ interviewRouter.get(
     "/report/:interviewId",
     authMiddleware.authUser,
     interviewController.getInterviewReportByIdController
+);
+
+interviewRouter.post(
+    "/resume/pdf/:interviewReportId",
+    authMiddleware.authUser,
+    interviewController.generateResumePdfController
 );
 
 module.exports = interviewRouter;
