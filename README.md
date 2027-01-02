@@ -131,4 +131,4 @@ Sheriyans-Ai-Project/
 ## Author
 
 Tushar Kumar, B.Tech Computer Science and Engineering.
-GitHub: [your-username](https://github.com/your-username)
+GitHub: [TusharKumar-786](https://github.com/TusharKumar-786)
