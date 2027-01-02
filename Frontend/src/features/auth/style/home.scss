@@ -12,136 +12,367 @@
     width: 100%;
     min-height: 100vh;
     padding: 2rem 1rem;
+
     display: flex;
     flex-direction: column;
     justify-content: center;
     align-items: center;
+
     background: var(--bg);
     color: var(--text);
     font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
 
-    *, *::before, *::after { box-sizing: border-box; }
+    *,
+    *::before,
+    *::after {
+        box-sizing: border-box;
+    }
 
-    /* Heading and intro text, added from CSS so the JSX stays unchanged */
+    /* Page Heading */
+
     &::before {
         content: "Get ready for your next interview";
+        order: -2;
+        margin-bottom: 0.75rem;
+
         font-size: clamp(1.6rem, 4vw, 2.4rem);
         font-weight: 700;
         text-align: center;
     }
 
+    /* Page Description */
+
     &::after {
         content: "Paste the job description, then add your resume and a few lines about yourself. \A You will get an interview report built around that role.";
-        order: -1; /* use order: 0 to move this text below the form */
+        order: -1;
+
         white-space: pre-line;
         text-align: center;
         line-height: 1.6;
         color: var(--muted);
     }
 
-    /* keeps heading first, intro second, form third */
-    &::before { order: -2; margin-bottom: 0.75rem; }
+    /* Main Form Container */
 
     .interview-input-group {
         display: flex;
+        flex-wrap: wrap;
         align-items: stretch;
         gap: 1.5rem;
+
         width: min(100%, 960px);
         min-height: 500px;
+
         margin-top: 2rem;
         padding: 1.5rem;
+
         background: var(--panel);
         border: 1px solid var(--line);
         border-radius: 1.25rem;
-    }
 
-    .left,
-    .right {
-        flex: 1;
-        min-width: 0;
-        display: flex;
-        flex-direction: column;
-        gap: 0.75rem;
-    }
+        /* Left and Right Sections */
 
-    .right { gap: 1.25rem; }
+        .left,
+        .right {
+            flex: 1 1 calc(50% - 0.75rem);
+            min-width: 0;
 
-    label,
-    p {
-        margin: 0;
-        font-weight: 600;
-    }
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+        }
 
-    .highlight {
-        display: block;
-        margin-top: 0.25rem;
-        font-weight: 400;
-        color: var(--accent);
-    }
+        .right {
+            gap: 1.25rem;
+        }
 
-    .input-group {
-        display: flex;
-        flex-direction: column;
-        gap: 0.6rem;
-    }
+        /* Labels and Paragraphs */
 
-    .input-group:has(textarea) { flex: 1; }
+        label,
+        p {
+            margin: 0;
+            font-weight: 600;
+        }
 
-    textarea {
-        flex: 1;
-        width: 100%;
-        min-height: 140px;
-        padding: 0.9rem 1rem;
-        background: var(--field);
-        color: var(--text);
-        border: 1px solid var(--line);
-        border-radius: 0.75rem;
-        font: inherit;
-        line-height: 1.5;
-        resize: none;
-        outline: none;
-        transition: border-color 0.2s, box-shadow 0.2s;
+        .highlight {
+            display: block;
+            margin-top: 0.25rem;
 
-        &:focus {
-            border-color: var(--accent);
-            box-shadow: 0 0 0 3px rgba(255, 45, 120, 0.2);
+            font-weight: 400;
+            color: var(--accent);
+        }
+
+        /* Input Groups */
+
+        .input-group {
+            display: flex;
+            flex-direction: column;
+            gap: 0.6rem;
+        }
+
+        .input-group:has(textarea) {
+            flex: 1;
+        }
+
+        /* Textareas */
+
+        textarea {
+            flex: 1;
+            width: 100%;
+            min-height: 140px;
+
+            padding: 0.9rem 1rem;
+
+            background: var(--field);
+            color: var(--text);
+
+            border: 1px solid var(--line);
+            border-radius: 0.75rem;
+
+            font: inherit;
+            line-height: 1.5;
+
+            resize: none;
+            outline: none;
+
+            transition: border-color 0.2s, box-shadow 0.2s;
+
+            &::placeholder {
+                color: #667384;
+            }
+
+            &:focus {
+                border-color: var(--accent);
+                box-shadow: 0 0 0 3px rgba(255, 45, 120, 0.2);
+            }
+        }
+
+        /* Resume Upload */
+
+        .file-label {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+
+            min-height: 110px;
+            padding: 1rem;
+
+            border: 2px dashed var(--line);
+            border-radius: 0.75rem;
+
+            background: var(--field);
+            color: var(--text);
+
+            cursor: pointer;
+
+            transition: border-color 0.2s, background-color 0.2s;
+
+            &:hover {
+                border-color: var(--accent);
+                background: rgba(255, 45, 120, 0.08);
+            }
+        }
+
+        /* Generate Button */
+
+        .primary-button {
+            width: 100%;
+            padding: 0.9rem 1rem;
+
+            border: none;
+            border-radius: 0.75rem;
+
+            background: var(--accent);
+            color: white;
+
+            font: inherit;
+            font-weight: 700;
+
+            cursor: pointer;
+
+            transition: filter 0.2s, transform 0.2s;
+
+            &:hover:not(:disabled) {
+                filter: brightness(1.1);
+                transform: translateY(-2px);
+            }
+
+            &:focus-visible {
+                outline: 3px solid white;
+                outline-offset: 2px;
+            }
+
+            &:disabled {
+                opacity: 0.6;
+                cursor: not-allowed;
+                transform: none;
+            }
+        }
+
+        /* Recent Interview Reports */
+
+        .recent-reports {
+            flex: 1 0 100%;
+            width: 100%;
+
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+
+            margin-top: 1.5rem;
+            padding-top: 1.5rem;
+
+            border-top: 1px solid var(--line);
+
+            h2 {
+                font-size: 1.25rem;
+                font-weight: 700;
+                color: var(--text);
+                margin: 0;
+            }
+
+            /* Reports Grid */
+
+            .reports-list {
+                display: grid;
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+                gap: 1rem;
+
+                padding: 0;
+                margin: 0;
+
+                list-style: none;
+            }
+
+            /* Individual Report Card */
+
+            .report-item {
+                position: relative;
+
+                display: flex;
+                flex-direction: column;
+                gap: 0.65rem;
+
+                padding: 1.25rem;
+
+                background: var(--field);
+
+                border: 1px solid var(--line);
+                border-radius: 0.85rem;
+
+                cursor: pointer;
+
+                transition:
+                    border-color 0.2s,
+                    transform 0.2s,
+                    background 0.2s;
+
+                &:hover {
+                    border-color: var(--accent);
+                    background: rgba(255, 45, 120, 0.05);
+                    transform: translateY(-3px);
+                }
+
+                h3 {
+                    font-size: 1rem;
+                    font-weight: 600;
+                    color: var(--text);
+                    margin: 0;
+                }
+
+                .report-meta {
+                    font-size: 0.8rem;
+                    font-weight: 400;
+                    color: var(--muted);
+                }
+
+                /* Match Score Badge */
+
+                .match-score {
+                    width: fit-content;
+
+                    padding: 0.35rem 0.7rem;
+
+                    border-radius: 2rem;
+
+                    font-size: 0.75rem;
+                    font-weight: 700;
+
+                    margin-top: 0.25rem;
+                }
+
+                /* High Score */
+
+                .score--high {
+                    color: #3ddc97;
+                    background: rgba(61, 220, 151, 0.12);
+                    border: 1px solid rgba(61, 220, 151, 0.25);
+                }
+
+                /* Medium Score */
+
+                .score--mid {
+                    color: #f5bd4f;
+                    background: rgba(245, 189, 79, 0.12);
+                    border: 1px solid rgba(245, 189, 79, 0.25);
+                }
+
+                /* Low Score */
+
+                .score-low {
+                    color: #ff6b6b;
+                    background: rgba(255, 107, 107, 0.12);
+                    border: 1px solid rgba(255, 107, 107, 0.25);
+                }
+            }
         }
     }
 
-    .file-label {
-        display: flex;
-        justify-content: center;
-        align-items: center;
-        min-height: 110px;
-        border: 2px dashed var(--line);
-        border-radius: 0.75rem;
-        background: var(--field);
-        cursor: pointer;
-        transition: border-color 0.2s, background-color 0.2s;
-
-        &:hover {
-            border-color: var(--accent);
-            background: rgba(255, 45, 120, 0.08);
-        }
-    }
-
-    .primary-button {
-        padding: 0.9rem 1rem;
-        border: none;
-        border-radius: 0.75rem;
-        background: var(--accent);
-        color: white;
-        font: inherit;
-        font-weight: 700;
-        cursor: pointer;
-        transition: filter 0.2s, transform 0.2s;
-
-        &:hover { filter: brightness(1.1); transform: translateY(-2px); }
-        &:focus-visible { outline: 3px solid white; outline-offset: 2px; }
-    }
+    /* Responsive Design */
 
     @media (max-width: 720px) {
-        .interview-input-group { flex-direction: column; padding: 1rem; }
-        .left textarea { min-height: 220px; }
+        padding: 1.5rem 1rem;
+
+        .interview-input-group {
+            flex-direction: column;
+            padding: 1rem;
+
+            .left,
+            .right {
+                flex: 1 1 auto;
+                width: 100%;
+            }
+
+            .left textarea {
+                min-height: 220px;
+            }
+
+            .recent-reports {
+                flex: 1 1 auto;
+                width: 100%;
+
+                .reports-list {
+                    grid-template-columns: 1fr;
+                }
+            }
+        }
+    }
+
+    /* Small Mobile Screens */
+
+    @media (max-width: 400px) {
+        .interview-input-group {
+            padding: 0.85rem;
+
+            .recent-reports {
+                h2 {
+                    font-size: 1.1rem;
+                }
+
+                .report-item {
+                    padding: 1rem;
+                }
+            }
+        }
     }
 }
