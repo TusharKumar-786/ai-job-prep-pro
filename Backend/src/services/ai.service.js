@@ -1,7 +1,8 @@
 
 const { GoogleGenAI } = require('@google/genai');
 const { z } = require('zod');
-const puppeteer = require("puppeteer")
+const puppeteer = require("puppeteer");
+const interviewReportModel = require('../models/interviewReport.model');
 
 const ai = new GoogleGenAI({
     apiKey: process.env.GOOGLE_GENAI_API_KEY
