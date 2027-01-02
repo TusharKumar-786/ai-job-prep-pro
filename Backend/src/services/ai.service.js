@@ -209,41 +209,66 @@ async function generateInterviewReport({
 }
 
 async function generatePdfFromHtml(htmlContent) {
-    const browser = await puppeteer.launch()
-    const page = await browser.newPage();
-    await page.setContent(htmlContent, {waitUntil: "networkidle0"})
+    const browser = await puppeteer.launch({
+        headless: true
+    });
 
-    const pdfBuffer = await page.pdf({format: "A4"})
-    await browser.close()
+    try {
+        const page = await browser.newPage();
 
-    return pdfBufferS
+        await page.setContent(htmlContent, {
+            waitUntil: "networkidle0"
+        });
+
+        const pdfBuffer = await page.pdf({
+            format: "A4",
+            printBackground: true
+        });
+
+        return pdfBuffer;
+
+    } finally {
+        await browser.close();
+    }
 }
 
-async function generateResumePdf({resume, selfDescription, jobDescription}) {
+async function generateResumePdf({
+    resume,
+    selfDescription,
+    jobDescription
+}) {
     const resumePdfSchema = z.object({
-        html: z.string().describe("The HTML content of the resume which can be converted to PDF using any Library like Puppeteer")  
-    })
-    const prompt = `Generate resume  for a candidate with the Following details:
-                    Resume: ${resume}
-                    Self Description: ${selfDescription}
-                    Job Description: ${jobDescription}
-                    
-                    the resume should be a json object with a single filed "html" which contains the HTML content of the resume which can be converted to PDF using any library
-                    `
+        html: z.string()
+    });
+
+    const prompt = `
+        Generate a professional, ATS-friendly resume.
+
+        Candidate Resume: ${resume}
+        Self Description: ${selfDescription}
+        Job Description: ${jobDescription}
+
+        Return a JSON object containing only one field:
+        html
+
+        The html field must contain complete, properly styled HTML.
+        Include CSS inside the HTML.
+        Do not include Markdown code fences.
+    `;
 
     const response = await ai.models.generateContent({
         model: "gemini-3.8-flash",
         contents: prompt,
-        config:{
+        config: {
             responseMimeType: "application/json",
-            responseSchema: zodToJsonSchema(resumePdfSchema)
+            responseJsonSchema: zodToJsonSchema(resumePdfSchema)
         }
-    })
+    });
 
-    const jsonContent = JSON.parse(response.text)
-    const pdfBuffer = await generatePdfFromHtml(jsonContent.html)
-    return pdfBuffer
+    const jsonContent = resumePdfSchema.parse(
+        JSON.parse(response.text)
+    );
 
+    return await generatePdfFromHtml(jsonContent.html);
 }
-
 module.exports = {generateInterviewReport, generateResumePdf};
